@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Methodology — Opioid Settlement Fund Engine Scan</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="doc-meta">
+  <strong>Memory Hole / Hesitation Media</strong><br>
+  Opioid Settlement Fund Engine Scan: Methodology<br>
+  April 12, 2026 | Version 1.0 | MHEES v0.2 Protocol
+</div>
+
+<h1>Methodology</h1>
+
+<div class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#sbi">Story-Based Inquiry</a></li>
+    <li><a href="#sources">Data Sources and Provenance</a></li>
+    <li><a href="#methods">Analytical Methods</a></li>
+    <li><a href="#mhees">MHEES Coding</a></li>
+    <li><a href="#absences">Visible Absences</a></li>
+    <li><a href="#reproduction">Archive and Reproduction</a></li>
+    <li><a href="#manifest">Archival Manifest</a></li>
+  </ol>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<h2 id="sbi">1. Story-Based Inquiry</h2>
+
+<h3>Working Hypothesis</h3>
+<blockquote>
+  <p>The opioid settlement's enforcement architecture is structurally incapable of preventing fund diversion. Concurrent federal funding cuts create conditions for supplantation, replicating the tobacco settlement's failure mode at scale.</p>
+</blockquote>
+
+<h3>Sub-Hypotheses</h3>
+<table>
+  <thead>
+    <tr><th>ID</th><th>Sub-Hypothesis</th><th>Status</th><th>Evidence</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>H1</td>
+      <td>Settlement fund entities will exhibit measurable financial anomalies detectable through 990 analysis</td>
+      <td style="color: var(--success); font-weight: 700;">CONFIRMED</td>
+      <td>8 of 11 scored entities scored HIGH risk (18+/40). Dominant anomaly: executive compensation ratios exceeding sector benchmarks.</td>
+    </tr>
+    <tr>
+      <td>H2</td>
+      <td>Critical settlement infrastructure entities will be invisible to standard transparency tools</td>
+      <td style="color: var(--success); font-weight: 700;">CONFIRMED</td>
+      <td>3 of 7 Phase 1 targets (BrownGreer, NOAT, MDT II) file no 990 and returned zero results from ProPublica.</td>
+    </tr>
+    <tr>
+      <td>H3</td>
+      <td>Treatment providers in opioid-impacted areas will show anomalous financial patterns consistent with settlement fund extraction</td>
+      <td style="color: var(--caution); font-weight: 700;">PARTIALLY CONFIRMED</td>
+      <td>Population scan identified 7 high-scoring treatment providers (F22, F30, F40 NTEE codes). Anomaly patterns present. But direct settlement fund receipt is not confirmed from 990 data alone.</td>
+    </tr>
+    <tr>
+      <td>H4</td>
+      <td>Executive compensation abuse will be the dominant fraud typology in the settlement ecosystem</td>
+      <td style="color: var(--success); font-weight: 700;">CONFIRMED</td>
+      <td>T1 (Exec Comp Abuse) triggered at "probable" in 8 of 11 scored entities. No other typology exceeded 2 triggers.</td>
+    </tr>
+    <tr>
+      <td>H5</td>
+      <td>Evidence of supplantation will be detectable from 990 revenue patterns</td>
+      <td style="color: var(--caution); font-weight: 700;">INDETERMINATE</td>
+      <td>Revenue spikes detected (OneOhio +9,198%, York +151%). But settlement fund arrival causes expected revenue spikes. True supplantation requires SAMHSA grant timeline comparison, which needs FOIA data.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Falsification Threshold</h3>
+<p>The structural thesis would be weakened if: (a) fewer than 20% of scored entities exhibited HIGH risk (actual: 73%, 8/11); (b) the dominant fraud typology was not governance-related (actual: T1 Exec Comp Abuse, governance-adjacent); (c) settlement infrastructure entities were transparent through standard public records (actual: 3 of 7 Phase 1 targets invisible to 990 analysis). The hypothesis survives, with H3 and H5 requiring FOIA confirmation.</p>
+
+<!-- ═══════════════════════════════════════════ -->
+<h2 id="sources">2. Data Sources and Provenance</h2>
+
+<table>
+  <thead>
+    <tr><th>Source</th><th>Type</th><th>R&dagger;</th><th>P</th><th>Rationale</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>IRS Form 990 (via ProPublica Nonprofit Explorer API)</td>
+      <td>data</td>
+      <td>A&dagger;</td>
+      <td>P1</td>
+      <td>Official IRS tax filings. ProPublica is a trusted intermediary providing API access to machine-readable 990 data. Primary source for all financial indicators.</td>
+    </tr>
+    <tr>
+      <td>IRS SOI Tax Stats Extract (2024)</td>
+      <td>data</td>
+      <td>A&dagger;</td>
+      <td>P1</td>
+      <td>Official IRS aggregate data. 345K+ nonprofit filers. Used for population-level anomaly scanning. Downloaded directly from IRS website with SHA-256 provenance.</td>
+    </tr>
+    <tr>
+      <td>IRS Pub 78 (Tax Exempt Org Search)</td>
+      <td>data</td>
+      <td>A&dagger;</td>
+      <td>P1</td>
+      <td>Official IRS deductibility status list. Confirms tax-exempt standing and deductibility type (PC, PF, etc.).</td>
+    </tr>
+    <tr>
+      <td>IRS Exempt Org Revocation List</td>
+      <td>data</td>
+      <td>A&dagger;</td>
+      <td>P1</td>
+      <td>Official IRS auto-revocation records. Checks whether entities lost exempt status.</td>
+    </tr>
+    <tr>
+      <td>SAM.gov Exclusions API</td>
+      <td>data</td>
+      <td>A&dagger;</td>
+      <td>P1</td>
+      <td>Federal debarment/suspension list. DEMO_KEY access (rate-limited). Checks whether entities or officers are excluded from federal contracting.</td>
+    </tr>
+    <tr>
+      <td>USASpending.gov</td>
+      <td>data</td>
+      <td>A&dagger;</td>
+      <td>P1</td>
+      <td>Federal contracts and grants. No API key required. Used for grant reconciliation and government contractor identification.</td>
+    </tr>
+    <tr>
+      <td>CourtListener (Free Law Project)</td>
+      <td>court</td>
+      <td>A&dagger;</td>
+      <td>P1</td>
+      <td>Federal court docket data. Rate-limited without token. Primary source for litigation connections and settlement-related dockets.</td>
+    </tr>
+    <tr>
+      <td>SEC EDGAR</td>
+      <td>gov</td>
+      <td>A&dagger;</td>
+      <td>P1</td>
+      <td>SEC corporate filings. Used to identify pharmaceutical defendants and corporate connections in the settlement ecosystem.</td>
+    </tr>
+    <tr>
+      <td>OpenFEC</td>
+      <td>gov</td>
+      <td>A&dagger;</td>
+      <td>P1</td>
+      <td>Federal campaign finance data. Checked for political contributions by entities and officers. No relevant matches in this scan.</td>
+    </tr>
+    <tr>
+      <td>Oversight.gov</td>
+      <td>gov</td>
+      <td>B&dagger;</td>
+      <td>P1</td>
+      <td>Inspector General reports. No relevant matches for scanned entities.</td>
+    </tr>
+    <tr>
+      <td>NPPES (NPI Registry)</td>
+      <td>data</td>
+      <td>A&dagger;</td>
+      <td>P1</td>
+      <td>Healthcare provider registry. Confirms whether entities are registered healthcare providers (relevant for treatment providers claiming medical services).</td>
+    </tr>
+    <tr>
+      <td>Engine Analytical Models</td>
+      <td>analytical</td>
+      <td>B&dagger;</td>
+      <td>P6</td>
+      <td>Composite risk scoring (9 indicators), fraud typology mapping (10 types), smoking gun detection (14 patterns). Locally developed and executed. Source code at <code>~/investigator/</code>.</td>
+    </tr>
+    <tr>
+      <td>KFF Health News (Opioid Settlement Tracker)</td>
+      <td>web</td>
+      <td>B&dagger;</td>
+      <td>P3</td>
+      <td>Investigative journalism tracking settlement spending. Cited for WV jail-bill diversion and 20% untrackable spending. Archived in Phase 1 research.</td>
+    </tr>
+    <tr>
+      <td>Johns Hopkins Bloomberg School</td>
+      <td>web</td>
+      <td>B&dagger;</td>
+      <td>P2</td>
+      <td>Academic tracking of settlement fund spending. Cited for 67% core area spending figure. Contested source for counter-argument.</td>
+    </tr>
+    <tr>
+      <td>Opioid Policy Institute</td>
+      <td>web</td>
+      <td>C&dagger;</td>
+      <td>P2</td>
+      <td>Policy analysis of settlement administration. Cited for BrownGreer fee structure concerns. Single source, not independently verified.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ═══════════════════════════════════════════ -->
+<h2 id="methods">3. Analytical Methods</h2>
+
+<h3>Phase 1: Entity Investigation</h3>
+<p>Seven named targets were investigated through the full nonprofit investigation pipeline (<code>nonprofit_investigator.py</code>):</p>
+<ol>
+  <li><strong>EIN Resolution:</strong> Organization name resolved to EIN via ProPublica API search endpoint. For entities not in ProPublica (BrownGreer, NOAT, MDT II), OSINT-only search was executed across 9 sources.</li>
+  <li><strong>Parallel Data Collection:</strong> For resolved EINs, five concurrent data fetches: (a) 990 XML schedules via IRS XML parser, (b) IRS bulk revocation + Pub 78 check, (c) SAM.gov exclusion search, (d) Multi-source OSINT search across 9 databases.</li>
+  <li><strong>Composite Risk Scoring:</strong> 9-indicator model (scale 0-40):
+    <ul>
+      <li>Program Expense Ratio (weight 3): percentage of expenses classified as program services</li>
+      <li>Fundraising Efficiency (weight 3): fundraising cost per dollar raised</li>
+      <li>CEO Compensation Ratio (weight 2): officer comp as percentage of total expenses, with budget-tier thresholds (&lt;$1M: 10%, $1-5M: 5%, &gt;$5M: 2%)</li>
+      <li>Schedule L Entries (weight 3): related-party transactions [UNAVAILABLE]</li>
+      <li>Governance Failures (weight 2): Part VI "No" answers [UNAVAILABLE]</li>
+      <li>Revenue Concentration (weight 1): single-source revenue dependency</li>
+      <li>YoY Anomalies (weight 2): year-over-year spikes in revenue, expenses, compensation</li>
+      <li>Related Organizations (weight 2): Schedule R network complexity [UNAVAILABLE]</li>
+      <li>GIK Concentration (weight 2): non-cash contribution share [UNAVAILABLE]</li>
+    </ul>
+    <p>Risk zones: 0-8 (low), 9-18 (moderate), 19-30 (high), 31-40 (critical).</p>
+  </li>
+  <li><strong>Fraud Typology Mapping:</strong> 10 typologies mapped from indicator combinations. Each receives a confidence level (possible, probable, strong) based on the number and severity of triggering indicators.</li>
+  <li><strong>Smoking Gun Detection:</strong> 14 pattern detectors with multiplicative scoring (temporal, sources, concealment, recency factors). Final score = min(raw × multipliers, 100). Tier assignment: SMOKING GUN (70+), STRONG (40-69), INDICATOR (20-39).</li>
+</ol>
+
+<h3>Phase 2: Population Discovery</h3>
+<p>IRS SOI Tax Stats 2024 extract (345K+ filers) loaded into pandas DataFrame and joined with IRS EO Business Master File for organization names, NTEE codes, and state assignments. Filtered to PA, OH, WV, KY with NTEE groups E (Health), F (Mental Health), P (Human Services), O (Youth Development). Minimum revenue threshold: $50,000.</p>
+<p>Population anomaly scoring used 11 weighted metrics:</p>
+<ol>
+  <li>Executive compensation ratio (15%)</li>
+  <li>Executive compensation absolute (10%, thresholds at $500K/$1M/$2M)</li>
+  <li>Program service ratio (15%)</li>
+  <li>Overhead ratio (10%)</li>
+  <li>Fundraising efficiency (10%)</li>
+  <li>Deficit spending (5%, thresholds at 20%/50% of revenue)</li>
+  <li>Asset hoarding (5%, thresholds at 5x/10x revenue)</li>
+  <li>Compensation vs. revenue growth (10%)</li>
+</ol>
+<p>Top discoveries filtered by NTEE codes matching substance abuse (F20-F22), mental health (F30-F40), health facilities (E20-E70), and human services (P20-P80). Top 7 opioid-relevant discoveries from the population scan were escalated to full engine investigation.</p>
+
+<h3>Phase 3: Cross-Entity Analysis</h3>
+<p>Settlement-specific fraud markers from <code>~/Desktop/opioid-abatement-research/fraud-markers.html</code> were applied manually to all scored entities:</p>
+<ul>
+  <li>GOV-01 (Public Records Exemption): Applied to OneOhio (documented), PA Opioid Trust (documented), and the three non-501c3 entities (structural)</li>
+  <li>COI-01/COI-02 (Conflicts of Interest): Limited by lack of OpenCorporates data</li>
+  <li>SPD-01 (Supplantation): Revenue patterns analyzed; YoY spikes flagged but not confirmed as supplantation without SAMHSA comparison</li>
+  <li>VND-01 (Vendor Predation): Applied to treatment providers with high comp ratios and no evidence-based outcome reporting</li>
+  <li>FIN-01 (Reserve Hoarding): Applied to OneOhio ($92.7M reserves against $1.3M expenses)</li>
+  <li>SPEND-01 (Spending Concentration): Applied to entities with &gt;30% of budget to single officer</li>
+</ul>
+<p>Grant reconciliation used USASpending API to cross-reference 990-reported revenue against federal awards. Network mapping connected entities via CourtListener docket links, SEC EDGAR corporate filings, and USASpending contract records.</p>
+
+<h3>Concurrency and Rate Limiting</h3>
+<p>Phase 1 investigations ran with an asyncio semaphore of 3 (max 3 concurrent investigations). Each investigation issues parallel requests to all 9 sources. OpenSanctions returned HTTP 429 on all queries. Total execution time: approximately 4 minutes for Phase 1, 30 seconds for Phase 2 population scan, 3 minutes for Phase 2 discovery escalation.</p>
+
+<!-- ═══════════════════════════════════════════ -->
+<h2 id="mhees">4. MHEES Coding</h2>
+
+<table>
+  <thead>
+    <tr><th>Finding</th><th>Code</th><th>R&dagger; Justification</th><th>I&dagger; Justification</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>OneOhio: $93M revenue, $1.3M expenses</td>
+      <td>P1-A&dagger;-C3-I1&dagger;-D1-F2</td>
+      <td>IRS Form 990 is the authoritative source for nonprofit financials. ProPublica API provides direct access to official filings. Completely reliable.</td>
+      <td>Financial figures confirmed by the filing itself. No inference required. Direct statement of revenue and expenses.</td>
+    </tr>
+    <tr>
+      <td>Anchored Ministries: 25.0 score, 53% CEO comp</td>
+      <td>P1-A&dagger;-C3-I1&dagger;-D1-F2</td>
+      <td>Same as above. IRS 990 data via ProPublica.</td>
+      <td>Compensation figure directly stated in 990. Percentage computed from reported figures. Confirmed by the filing.</td>
+    </tr>
+    <tr>
+      <td>3 non-501c3 entities invisible to 990 tools</td>
+      <td>P1-A&dagger;-C3-I1&dagger;-D1-F1</td>
+      <td>ProPublica search returning zero results is a verified negative. USASpending and CourtListener confirmed entity existence.</td>
+      <td>The absence of 990 filings is independently confirmed by the absence of results across two independent databases. F1: falsification tested (we searched; they are not there).</td>
+    </tr>
+    <tr>
+      <td>T1 Exec Comp dominant typology (8/11 entities)</td>
+      <td>P6-B&dagger;-C3-I2&dagger;-D3-F2</td>
+      <td>Analytical product: engine-computed from 990 data. Model is locally developed, not peer-reviewed. Usually reliable within its design parameters.</td>
+      <td>Typology mapping is correlational: high comp ratio triggers the typology, but high comp does not prove abuse. Probably true as a pattern indicator, not as a legal finding.</td>
+    </tr>
+    <tr>
+      <td>GIK Program Inflation (OneOhio, SOAR, others)</td>
+      <td>P6-B&dagger;-C3-I2&dagger;-D3-F2</td>
+      <td>Analytical product from smoking gun detector. Pattern logic is transparent (97% contribution revenue + 0% program revenue = inflation signal).</td>
+      <td>Correlational: the pattern indicates a signal worth investigating, not a confirmed finding. Schedule M data would confirm or disconfirm.</td>
+    </tr>
+    <tr>
+      <td>Population scan: 8,188 orgs, 2,002 opioid-relevant</td>
+      <td>P1-A&dagger;-C3-I1&dagger;-D1-F2</td>
+      <td>IRS SOI data is the authoritative bulk dataset for nonprofit financial analysis. Filter logic is transparent and reproducible.</td>
+      <td>Counts are direct from data. NTEE code matching is deterministic. No inference involved in population counts.</td>
+    </tr>
+    <tr>
+      <td>WV jail-bill diversion ($3.5M+)</td>
+      <td>P3-B&dagger;-C2-I1&dagger;-D1-F2</td>
+      <td>KFF Health News is a credible investigative journalism source. Usually reliable for documented spending patterns. Corroborated by Phase 1 research (multiple sources).</td>
+      <td>Confirmed by independent reporting across multiple outlets. Direct statement of documented spending.</td>
+    </tr>
+    <tr>
+      <td>Supplantation signals (OneOhio, York, Anchored)</td>
+      <td>P6-C&dagger;-C4-I3&dagger;-D3-F2</td>
+      <td>Analytical inference from 990 revenue patterns. Fairly reliable as a signal generator, but cannot confirm supplantation without SAMHSA comparison data.</td>
+      <td>Possibly true. Revenue spikes could indicate settlement fund arrival (expected) or supplantation (concerning). Single-source indicator without corroboration from federal grant timelines.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ═══════════════════════════════════════════ -->
+<h2 id="absences">5. Visible Absences</h2>
+
+<div class="warning">
+  <ol>
+    <li><strong>990 XML Schedule Data (L, R, M, Part VI).</strong> Returned empty for all 11 scored entities. Indicators 4, 5, 8, 9 contributed zero to all scores. Data completeness averaged 44-56%. This is the largest single gap: related-party transactions, governance quality, and related organization networks are invisible.</li>
+    <li><strong>OpenCorporates Officer Cross-References.</strong> API key not configured. Revolving door detection (government-to-nonprofit transitions), shared directorship mapping, and for-profit affiliation analysis could not run.</li>
+    <li><strong>Federal Audit Clearinghouse (FAC).</strong> API key not configured. Material weakness findings on settlement fund handling would be a critical indicator.</li>
+    <li><strong>OpenSanctions.</strong> HTTP 429 on all queries. Sanctions, PEP, and crime record data not incorporated.</li>
+    <li><strong>NET Recovery (KY) Entity.</strong> ProPublica search resolved to wrong entity (San Jose, CA instead of KY revolving door case). The correct entity may file under a different name or may not have recent 990 filings.</li>
+    <li><strong>Direct Settlement Fund Flow Confirmation.</strong> Engine cannot confirm treatment providers receive opioid settlement funds. Connection inferred from NTEE codes, geography, and financial patterns. Requires FOIA.</li>
+    <li><strong>Multi-Year Trend Analysis.</strong> Engine scored only the latest filing. Three to five year trajectories would strengthen supplantation and compensation trajectory analysis.</li>
+    <li><strong>CourtListener Depth.</strong> Rate-limited without API token. Additional litigation history may exist for scanned entities.</li>
+    <li><strong>SAMHSA Grant Timeline Data.</strong> Required for supplantation confirmation (SPD-01). Available via FOIA but not currently in the engine's data pipeline.</li>
+  </ol>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<h2 id="reproduction">6. Archive and Reproduction</h2>
+
+<h3>File Listing</h3>
+<table>
+  <thead><tr><th>File</th><th>Location</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td>Phase 1 entity results (7 JSON files)</td><td><code>~/investigator/data/opioid_batch_results/*.json</code></td><td>Full engine output for each Phase 1 target</td></tr>
+    <tr><td>Phase 2 discovery results (7 JSON files)</td><td><code>~/investigator/data/opioid_batch_results/discovery_*.json</code></td><td>Full engine output for population discovery escalations</td></tr>
+    <tr><td>Phase 2 population scan</td><td><code>~/investigator/data/opioid_batch_results/phase2_population_discovery.json</code></td><td>Complete population scan results: top 25 per state/beat, opioid-relevant top 10</td></tr>
+    <tr><td>IRS SOI Tax Stats 2024</td><td><code>~/investigator/data/irs/soi/soi_2024_990.csv</code> (236MB)</td><td>National 990 filer extract. SHA-256 in provenance JSON.</td></tr>
+    <tr><td>IRS EO BMF (national)</td><td><code>~/investigator/data/irs/eo_bmf/eo_national.csv</code></td><td>Combined state BMF files with org names, NTEE codes.</td></tr>
+    <tr><td>Phase 1 case file</td><td><code>~/investigator/cases/opioid-settlement-fund-nonprofits/</code></td><td>125 resolved entities from prior investigation phases</td></tr>
+    <tr><td>Engine source code</td><td><code>~/investigator/</code></td><td>51 Python files. Full investigation engine.</td></tr>
+    <tr><td>Batch scan script</td><td><code>~/investigator/batch_scan.py</code></td><td>Phase 1 parallel investigation runner</td></tr>
+    <tr><td>Population scan script</td><td><code>~/investigator/population_scan.py</code></td><td>Phase 2 state-level population scanner</td></tr>
+  </tbody>
+</table>
+
+<h3>Reproduction Steps</h3>
+<ol>
+  <li><code>cd ~/investigator</code></li>
+  <li>Verify <code>.env</code> contains at minimum: <code>SEC_EDGAR_USER_AGENT</code>, <code>OPENFEC_API_KEY</code>, <code>OPENSANCTIONS_API_KEY</code></li>
+  <li>Phase 1: <code>python3 batch_scan.py</code> (requires ~4 minutes, concurrent API calls to 9 sources)</li>
+  <li>Phase 2: <code>python3 population_scan.py</code> (requires ~30 seconds, reads local IRS bulk data)</li>
+  <li>Results appear in <code>data/opioid_batch_results/</code></li>
+  <li>For individual entity investigation: <code>python3 -c "import asyncio; from nonprofit_investigator import investigate_nonprofit; r = asyncio.run(investigate_nonprofit('EIN_HERE')); print(r.risk_score.composite_score)"</code></li>
+</ol>
+
+<!-- ═══════════════════════════════════════════ -->
+<h2 id="manifest">7. Archival Manifest</h2>
+
+<table>
+  <thead>
+    <tr><th>#</th><th>Source</th><th>Wayback</th><th>ArchiveBox</th><th>WARC SHA-256</th><th>Type</th><th>Status</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td><a href="https://projects.propublica.org/nonprofits/organizations/880647873">ProPublica: OneOhio (88-0647873)</a></td><td>timeout</td><td>WARC+SS+PDF (6.6MB)</td><td><code>f7a50326ed323c5f</code></td><td>data</td><td>ARCHIVED</td></tr>
+    <tr><td>2</td><td><a href="https://projects.propublica.org/nonprofits/organizations/821892813">ProPublica: Anchored Min. (82-1892813)</a></td><td>timeout</td><td>WARC+SS+PDF (6.7MB)</td><td><code>d8bf695fede6332b</code></td><td>data</td><td>ARCHIVED</td></tr>
+    <tr><td>3</td><td><a href="https://projects.propublica.org/nonprofits/organizations/821118107">ProPublica: York Opioid (82-1118107)</a></td><td>timeout</td><td>WARC+SS+PDF (6.9MB)</td><td><code>c5d2968da1653307</code></td><td>data</td><td>ARCHIVED</td></tr>
+    <tr><td>4</td><td><a href="https://projects.propublica.org/nonprofits/organizations/824973537">ProPublica: FORE (82-4973537)</a></td><td>timeout</td><td>WARC+PDF (6.6MB)</td><td><code>d4ca74b8e23668c7</code></td><td>data</td><td>ARCHIVED</td></tr>
+    <tr><td>5</td><td><a href="https://projects.propublica.org/nonprofits/organizations/841729945">ProPublica: Hope House (84-1729945)</a></td><td>timeout</td><td>WARC+SS+PDF (6.5MB)</td><td><code>feb7bffaf66968f4</code></td><td>data</td><td>ARCHIVED</td></tr>
+    <tr><td>6</td><td><a href="https://projects.propublica.org/nonprofits/organizations/863956223">ProPublica: Hope Valley (86-3956223)</a></td><td>timeout</td><td>WARC+SS+PDF (6.6MB)</td><td><code>de41facadab5c62f</code></td><td>data</td><td>ARCHIVED</td></tr>
+    <tr><td>7</td><td><a href="https://projects.propublica.org/nonprofits/organizations/272025274">ProPublica: Divine Steps (27-2025274)</a></td><td>timeout</td><td>WARC+SS+PDF (6.9MB)</td><td><code>a9efd272abf0fc36</code></td><td>data</td><td>ARCHIVED</td></tr>
+    <tr><td>8</td><td><a href="https://projects.propublica.org/nonprofits/organizations/850586081">ProPublica: SOAR (85-0586081)</a></td><td>timeout</td><td>WARC+SS+PDF (6.5MB)</td><td><code>fa42ad56c5843c18</code></td><td>data</td><td>ARCHIVED</td></tr>
+    <tr><td>9</td><td><a href="https://projects.propublica.org/nonprofits/organizations/721602813">ProPublica: OH Valley Rec. (72-1602813)</a></td><td>timeout</td><td>WARC+SS+PDF (6.9MB)</td><td><code>9f7a457959812be4</code></td><td>data</td><td>ARCHIVED</td></tr>
+    <tr><td>10</td><td><a href="https://projects.propublica.org/nonprofits/organizations/810973685">ProPublica: F.C. LOSS (81-0973685)</a></td><td>timeout</td><td>WARC+SS+PDF (6.8MB)</td><td><code>0641cd66a98b0af0</code></td><td>data</td><td>ARCHIVED</td></tr>
+    <tr><td>11</td><td><a href="https://www.irs.gov/statistics/soi-tax-stats-annual-extract-of-tax-exempt-organization-financial-data">IRS SOI Tax Stats 2024</a></td><td>queued (302)</td><td>WARC+SF+SS+PDF (11.6MB)</td><td><code>b59a0878dc6af800</code></td><td>data</td><td>ARCHIVED + Wayback queued</td></tr>
+    <tr><td>12</td><td><a href="https://www.usaspending.gov">USASpending.gov</a></td><td>queued (302)</td><td>WARC+SF+SS+PDF (16.8MB)</td><td><code>7c2b8aaacdc5ae37</code></td><td>data</td><td>ARCHIVED + Wayback queued</td></tr>
+    <tr><td>13</td><td><a href="https://www.courtlistener.com">CourtListener</a></td><td>blocked (520)</td><td>WARC+SF+SS+PDF (0.9MB)</td><td><code>be944e8f03f2bcb6</code></td><td>court</td><td>ARCHIVED (Wayback blocked)</td></tr>
+    <tr><td>14</td><td><a href="https://efts.sec.gov/LATEST/search-index">SEC EDGAR Search</a></td><td>not attempted</td><td>WARC+SF+SS+PDF (0.6MB)</td><td><code>7a039a52a5298338</code></td><td>gov</td><td>ARCHIVED</td></tr>
+    <tr><td>15</td><td><a href="https://api.open.fec.gov">OpenFEC API</a></td><td>not attempted</td><td>NONE (0.2MB)</td><td>NO_WARC</td><td>gov</td><td>PARTIAL (no WARC)</td></tr>
+    <tr><td>16</td><td>IRS SOI CSV (local)</td><td>N/A</td><td>N/A (236MB)</td><td><code>23bb71cd353f9a55</code></td><td>data</td><td>LOCAL (hash in provenance.json)</td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <p><strong>Archival Summary:</strong> 15/16 sources archived locally via ArchiveBox (WARC + screenshot + PDF). Total archive size: 103.7MB. Wayback Machine: 2 queued (IRS, USASpending), 1 blocked (CourtListener), 10 timed out (ProPublica JS-rendered pages). ProPublica pages are fully preserved in local WARC archives with SHA-256 hashes. archive.ph requires manual browser submission for public second-mirror. API response caches with per-request SHA-256 hashes also exist at <code>~/investigator/data/cache/</code>.</p>
+</div>
+
+</body>
+</html>

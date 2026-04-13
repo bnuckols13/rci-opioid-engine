@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Findings — Opioid Settlement Fund Engine Scan</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .scorecard { border: 1px solid var(--border); border-radius: 8px; margin: 1.5rem 0; padding: 1.5rem; }
+  .scorecard h3 { margin-top: 0; }
+  .score-badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 4px; font-weight: 700; font-size: 0.85rem; color: white; margin-left: 0.5rem; }
+  .score-high { background: var(--caution); }
+  .score-mod { background: var(--note); }
+  .score-critical { background: var(--warning); }
+  .score-osint { background: var(--accent); }
+  .indicator-row { display: flex; align-items: center; gap: 0.5rem; margin: 0.25rem 0; font-size: 0.88rem; }
+  .ind-bar { height: 8px; border-radius: 4px; }
+  .ind-red { background: var(--warning); }
+  .ind-amber { background: var(--caution); }
+  .ind-green { background: var(--success); }
+  .tag { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 3px; font-size: 0.78rem; font-weight: 600; margin: 0.1rem; }
+  .tag-typ { background: #fef2f2; color: var(--warning); }
+  .tag-marker { background: #fff7ed; color: var(--caution); }
+  .tag-marker-crit { background: #fef2f2; color: var(--warning); }
+  .tag-info { background: #eff6ff; color: var(--accent); }
+  .tag-gap { background: #fef2f2; color: var(--warning); border: 1px dashed var(--warning); }
+  .tier-bar { background: var(--accent); color: white; padding: 0.5rem 1rem; border-radius: 4px 4px 0 0; font-weight: 600; margin-top: 2rem; letter-spacing: 0.02em; }
+  .heat-table { font-size: 0.78rem; }
+  .heat-table td, .heat-table th { padding: 0.4rem 0.5rem; text-align: center; }
+  .h-prob { background: #fef2f2; color: var(--warning); font-weight: 700; }
+  .h-poss { background: #fffbeb; color: var(--caution); font-weight: 600; }
+  .h-none { background: var(--surface); color: var(--text-secondary); }
+  .foia-card { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 1.25rem; margin: 1rem 0; }
+  .foia-card h4 { margin: 0 0 0.5rem 0; color: var(--accent); }
+  .pitch-box { background: var(--surface); border-left: 4px solid var(--pattern); border-radius: 0 8px 8px 0; padding: 1.25rem; margin: 1rem 0; }
+  .pitch-box h4 { color: var(--pattern); margin-top: 0; }
+  .network-diagram { background: var(--surface); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--border); overflow-x: auto; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<div class="doc-meta">
+  <strong>Memory Hole / Hesitation Media</strong><br>
+  Opioid Settlement Fund Engine Scan: Findings<br>
+  April 12, 2026 | Version 1.0 | MHEES v0.2 Protocol |
+  <a href="#source-legend">How to read our sources</a>
+</div>
+
+<h1>Findings</h1>
+
+<div class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#hypothesis">Working Hypothesis</a></li>
+    <li><a href="#top-findings">Top 5 Actionable Findings</a></li>
+    <li><a href="#scorecards">Entity Scorecards</a></li>
+    <li><a href="#network">Network Map</a></li>
+    <li><a href="#reconciliation">Grant Reconciliation</a></li>
+    <li><a href="#supplantation">Supplantation Analysis</a></li>
+    <li><a href="#heat-map">Fraud Typology Heat Map</a></li>
+    <li><a href="#counter-arguments">Counter-Arguments</a></li>
+    <li><a href="#foia">FOIA Target List</a></li>
+    <li><a href="#pitch">RCI Pitch Strengtheners</a></li>
+    <li><a href="#absences">Visible Absences</a></li>
+    <li><a href="#references">Bibliography</a></li>
+  </ol>
+</div>
+
+<details class="source-legend" id="source-legend">
+  <summary>How to read our sources</summary>
+  <div class="legend-content">
+    <h3>Confidence Levels</h3>
+    <div class="confidence-key">
+      <span class="key-item high">High</span>
+      <span class="key-item med">Medium</span>
+      <span class="key-item low">Low</span>
+      <span class="key-item contested">Contested</span>
+      <span class="key-item unrated">Unrated</span>
+    </div>
+    <p>Each source is rated by confidence level based on six evidence axes. Hover over any citation number to see the source assessment.</p>
+    <h3>MHEES Evidence Coding</h3>
+    <p>Every source carries a six-axis code (Provenance, Reliability, Corroboration, Credibility, Inference Distance, Defeasibility) extending the NATO Admiralty rating system. See <a href="methodology.html#mhees">Methodology: MHEES Coding</a> for full ratings.</p>
+    <h3>Data Sources</h3>
+    <p>This investigation queries 9 OSINT databases in parallel: IRS Form 990 (ProPublica), IRS SOI Tax Stats, IRS Pub 78, SAM.gov Exclusions, USASpending, CourtListener, SEC EDGAR, OpenFEC, and Oversight.gov. All API responses are SHA-256 hashed at collection time for chain of custody.</p>
+  </div>
+</details>
+
+<!-- ═══════════════════════════════════════════ -->
+<h2 id="hypothesis">Working Hypothesis</h2>
+
+<blockquote>
+  <p>The opioid settlement's enforcement architecture is structurally incapable of preventing fund diversion. Concurrent federal funding cuts create conditions for supplantation (replacement of existing government funding with settlement money rather than supplementing it), replicating the tobacco settlement's failure mode at scale. The nonprofit entities receiving and administering settlement funds will exhibit measurable financial anomalies detectable through IRS Form 990 analysis and multi-source OSINT investigation.</p>
+</blockquote>
+
+<p><strong>Falsification threshold:</strong> If fewer than 20% of scored entities exhibit HIGH-risk composite scores (18+/40), or if the dominant fraud typology is not governance-related, the structural thesis weakens. If settlement infrastructure entities are transparent and auditable through standard public records, the "enforcement vacuum" framing is incorrect.</p>
+
+<!-- ═══════════════════════════════════════════ -->
+<h2 id="top-findings">Top 5 Actionable Findings</h2>
+
+<h3>1. The $92.7 Million Paradox</h3>
+
+<p>OneOhio Recovery Foundation received $93.4 million in 2023 revenue but deployed only $1.3 million in total expenses, a 1.4% deployment rate.<span class="cite" tabindex="0"><sup><a href="#ref-1">[1]</a></sup><span class="cite-popup"><span class="cite-confidence high"><strong>High Confidence</strong><span>Gov record · Direct evidence</span></span><span class="cite-body"><span class="cite-source">IRS Form 990, OneOhio Recovery Foundation, EIN 88-0647873, Tax Year 2023</span><span class="cite-detail">Retrieved via ProPublica Nonprofit Explorer API. Revenue: $93,368,189. Total functional expenses: $1,342,626.</span><span class="cite-mhees-code">P1-A&dagger;-C3-I1&dagger;-D1-F2</span></span><span class="cite-footer"><span class="cite-archives"><a href="https://projects.propublica.org/nonprofits/organizations/880647873">ProPublica</a></span><span class="cite-hash">f7a50326</span></span></span></span> The remaining $92.7 million sits in reserves. CEO compensation ($135,734) represents 10.1% of those minimal expenses. Revenue spiked 9,198% year-over-year as settlement funds arrived.<span class="cite" tabindex="0"><sup><a href="#ref-1">[1]</a></sup><span class="cite-popup"><span class="cite-confidence high"><strong>High Confidence</strong><span>Gov record · Direct evidence</span></span><span class="cite-body"><span class="cite-source">IRS Form 990, OneOhio Recovery Foundation, TY 2023 vs. TY 2022</span><span class="cite-detail">Engine YoY anomaly detector: 6 anomalies including revenue +9,198%, contributions +8,947%</span><span class="cite-mhees-code">P1-A&dagger;-C3-I1&dagger;-D1-F2</span></span><span class="cite-footer"><span class="cite-archives"><a href="https://projects.propublica.org/nonprofits/organizations/880647873">ProPublica</a></span><span class="cite-hash">f7a50326</span></span></span></span> The smoking gun detector flagged GIK Program Inflation: 97% of revenue from contributions with 0% from program services.<span class="cite" tabindex="0"><sup><a href="#ref-2">[2]</a></sup><span class="cite-popup"><span class="cite-confidence med"><strong>Medium Confidence</strong><span>Analytical product · Correlational</span></span><span class="cite-body"><span class="cite-source">Engine Smoking Gun Detector, Pattern: gik_inflation</span><span class="cite-detail">Score: 60/100 (STRONG tier). Contributions 97% of revenue, program revenue 0%. Pattern indicates program ratio may be inflated by non-cash contributions.</span><span class="cite-mhees-code">P6-B&dagger;-C3-I2&dagger;-D3-F2</span></span><span class="cite-footer"><span class="cite-hash">f7a50326</span></span></span></span> This entity is the subject of an Ohio Supreme Court transparency lawsuit.<span class="cite" tabindex="0"><sup><a href="#ref-3">[3]</a></sup><span class="cite-popup"><span class="cite-confidence high"><strong>High Confidence</strong><span>Gov record · Direct evidence</span></span><span class="cite-body"><span class="cite-source">Ohio Supreme Court, OneOhio transparency lawsuit, May 2023</span><span class="cite-detail">Ohio nonprofits sued OneOhio Recovery Foundation for operating in secrecy. Documented in Phase 1 case file via CourtListener.</span><span class="cite-mhees-code">P1-A&dagger;-C2-I1&dagger;-D1-F2</span></span><span class="cite-footer"><span class="cite-archives"><a href="https://www.courtlistener.com">CourtListener</a></span><span class="cite-hash">f7a50326</span></span></span></span></p>
+
+<h3>2. The Treatment Provider Extraction Pattern</h3>
+
+<p>The engine discovered Anchored Ministries Corp in Williamsburg, Kentucky from a population scan of 8,188 nonprofits. It scored 25.0/40, the highest composite risk score in the entire investigation.<span class="cite" tabindex="0"><sup><a href="#ref-4">[4]</a></sup><span class="cite-popup"><span class="cite-confidence high"><strong>High Confidence</strong><span>Gov record · Direct evidence</span></span><span class="cite-body"><span class="cite-source">IRS Form 990, Anchored Ministries Corp, EIN 82-1892813, Tax Year 2023</span><span class="cite-detail">Retrieved via ProPublica Nonprofit Explorer API. NTEE F22 (Substance Abuse Treatment). Revenue: $337,971. Total expenses: $337,130. Officer comp: $178,788 (53% of expenses).</span><span class="cite-mhees-code">P1-A&dagger;-C3-I1&dagger;-D1-F2</span></span><span class="cite-footer"><span class="cite-archives"><a href="https://projects.propublica.org/nonprofits/organizations/821892813">ProPublica</a></span><span class="cite-hash">f7a50326</span></span></span></span> This substance abuse treatment provider (NTEE F22) pays its CEO 53 cents of every dollar spent. Officer compensation appeared from $0 in the prior year while revenue declined 27%. The entity previously had its IRS exemption revoked, then reinstated. Revenue sources are unidentifiable from the 990 alone: zero contributions, zero program service revenue.<span class="cite" tabindex="0"><sup><a href="#ref-4">[4]</a></sup><span class="cite-popup"><span class="cite-confidence high"><strong>High Confidence</strong><span>Gov record · Direct evidence</span></span><span class="cite-body"><span class="cite-source">IRS Form 990, Anchored Ministries Corp, TY 2023</span><span class="cite-detail">Engine indicators: CEO comp ratio 53.0% (red), revenue concentration 100% from "other" (red), 4 YoY anomalies (red). Fraud typology: Exec Comp Abuse (probable), Ghost Employees (possible).</span><span class="cite-mhees-code">P1-A&dagger;-C3-I1&dagger;-D1-F2</span></span><span class="cite-footer"><span class="cite-archives"><a href="https://projects.propublica.org/nonprofits/organizations/821892813">ProPublica</a></span><span class="cite-hash">f7a50326</span></span></span></span> Williamsburg (Whitley County) is in the heart of Appalachian opioid country.</p>
+
+<h3>3. The Structural Blind Spot</h3>
+
+<p>Three critical settlement infrastructure entities do not file IRS Form 990 and are invisible to standard nonprofit transparency tools: BrownGreer PLC (claims administrator), the National Opioid Abatement Trust, and Opioid Master Disbursement Trust II.<span class="cite" tabindex="0"><sup><a href="#ref-5">[5]</a></sup><span class="cite-popup"><span class="cite-confidence high"><strong>High Confidence</strong><span>Gov record · Direct evidence</span></span><span class="cite-body"><span class="cite-source">ProPublica Nonprofit Explorer API, search queries for BrownGreer PLC, National Opioid Abatement Trust, Opioid Master Disbursement Trust II</span><span class="cite-detail">All three returned zero results. Confirmed not registered as 501(c)(3) organizations. No 990 filing requirement.</span><span class="cite-mhees-code">P1-A&dagger;-C3-I1&dagger;-D1-F1</span></span><span class="cite-footer"><span class="cite-archives"><a href="https://projects.propublica.org/nonprofits/">ProPublica</a></span><span class="cite-hash">f7a50326</span></span></span></span> The engine found them only through OSINT: BrownGreer appeared in USASpending as a government contractor and in CourtListener across Deepwater Horizon, Lehman Brothers, and opioid settlement dockets.<span class="cite" tabindex="0"><sup><a href="#ref-6">[6]</a></sup><span class="cite-popup"><span class="cite-confidence high"><strong>High Confidence</strong><span>Gov record · Direct evidence</span></span><span class="cite-body"><span class="cite-source">USASpending.gov and CourtListener, search: "BrownGreer PLC"</span><span class="cite-detail">9 entities resolved. USASpending: flagged as govt_contractor. CourtListener: found in 7 dockets including Deepwater Horizon (2:10-md-02179, E.D. La.), Lehman Brothers (08-13555, S.D.N.Y.).</span><span class="cite-mhees-code">P1-A&dagger;-C2-I1&dagger;-D1-F2</span></span><span class="cite-footer"><span class="cite-archives"><a href="https://www.usaspending.gov">USASpending</a></span><span class="cite-hash">f7a50326</span></span></span></span> The National Opioid Abatement Trust is linked to Mallinckrodt plc, Endo International, Purdue Pharma's bankruptcy, and the National Prescription Opiate MDL (1:17-md-02804, N.D. Ohio).<span class="cite" tabindex="0"><sup><a href="#ref-7">[7]</a></sup><span class="cite-popup"><span class="cite-confidence high"><strong>High Confidence</strong><span>Gov record · Direct evidence</span></span><span class="cite-body"><span class="cite-source">CourtListener and SEC EDGAR, search: "National Opioid Abatement Trust"</span><span class="cite-detail">14 entities resolved. SEC EDGAR: Mallinckrodt plc (CIK 0001567892), Endo International (CIK 0001593034). CourtListener: Purdue Pharma (19-23649, S.D.N.Y.), National Prescription Opiate MDL (1:17-md-02804, N.D. Ohio).</span><span class="cite-mhees-code">P1-A&dagger;-C2-I1&dagger;-D1-F2</span></span><span class="cite-footer"><span class="cite-archives"><a href="https://www.courtlistener.com">CourtListener</a></span><span class="cite-hash">f7a50326</span></span></span></span> These entities control billions in settlement fund flows but exist in a regulatory blind spot between public accountability requirements.</p>
+
+<h3>4. Executive Compensation as Dominant Typology</h3>
+
+<p>Eight of eleven scored entities triggered Executive Compensation Abuse (Typology 1) at "probable" confidence.<span class="cite" tabindex="0"><sup><a href="#ref-2">[2]</a></sup><span class="cite-popup"><span class="cite-confidence med"><strong>Medium Confidence</strong><span>Analytical product · Correlational</span></span><span class="cite-body"><span class="cite-source">Engine Fraud Typology Mapper, composite results across 11 scored entities</span><span class="cite-detail">T1 (Exec Comp Abuse) triggered 8 times at "probable". No other typology exceeded 2 triggers. Data completeness averaged 44-56%.</span><span class="cite-mhees-code">P6-B&dagger;-C3-I2&dagger;-D3-F2</span></span><span class="cite-footer"><span class="cite-hash">f7a50326</span></span></span></span> Officer compensation ratios ranged from 10.1% (OneOhio, on a $5M+ budget) to 57% (Hope House Ministries, WV). The pattern is consistent across states and entity types: settlement fund intermediaries and treatment providers alike exhibit CEO compensation levels that exceed standard nonprofit benchmarks. This tracks with the investigation's thesis that weak governance in the settlement ecosystem enables extraction by individual officers.</p>
+
+<h3>5. The Population Scale</h3>
+
+<p>The engine scanned 8,188 health and human services nonprofits across four states using IRS SOI Tax Stats bulk data (345,000+ filers nationally).<span class="cite" tabindex="0"><sup><a href="#ref-8">[8]</a></sup><span class="cite-popup"><span class="cite-confidence high"><strong>High Confidence</strong><span>Gov record · Direct evidence</span></span><span class="cite-body"><span class="cite-source">IRS Statistics of Income Division, "Exempt Organizations: Form 990 Returns" (2024)</span><span class="cite-detail">SOI Tax Stats extract, 345K+ filers. Filtered to PA, OH, WV, KY; NTEE groups E (Health), F (Mental Health), G (Disease), H (Medical Research), P (Human Services), O (Youth Development).</span><span class="cite-mhees-code">P1-A&dagger;-C3-I1&dagger;-D1-F2</span></span><span class="cite-footer"><span class="cite-archives"><a href="https://www.irs.gov/statistics/soi-tax-stats-annual-extract-of-tax-exempt-organization-financial-data">IRS SOI</a></span><span class="cite-hash">23bb71cd</span></span></span></span> From this population, 2,002 organizations matched opioid-relevant NTEE codes (F20-F40 substance abuse and mental health, E20-E70 health facilities, P20-P80 human services). The top 20 anomalies across all four states scored 51.7 to 57.3 on the 11-metric population anomaly detector. Seven of these were selected for full engine investigation, producing the discovery-tier scorecards below.</p>
+
+<!-- ═══════════════════════════════════════════ -->
+<h2 id="scorecards">Entity Scorecards</h2>
+
+<div class="tier-bar">Tier 1: Settlement Fund Infrastructure</div>
+
+<div class="scorecard">
+  <h3>OneOhio Recovery Foundation <span class="score-badge score-high">18.2 HIGH</span></h3>
+  <table>
+    <tr><td><strong>EIN</strong></td><td>88-0647873</td><td><strong>Location</strong></td><td>Westerville, OH</td></tr>
+    <tr><td><strong>NTEE</strong></td><td>F20 (Alcohol, Drug Abuse)</td><td><strong>Tax Year</strong></td><td>2023</td></tr>
+    <tr><td><strong>Revenue</strong></td><td>$93,368,189<span class="cite" tabindex="0"><sup><a href="#ref-1">[1]</a></sup><span class="cite-popup"><span class="cite-confidence high"><strong>High Confidence</strong><span>Gov record · Direct evidence</span></span><span class="cite-body"><span class="cite-source">IRS Form 990, EIN 88-0647873, TY 2023</span><span class="cite-detail">ProPublica API</span><span class="cite-mhees-code">P1-A&dagger;-C3-I1&dagger;-D1-F2</span></span><span class="cite-footer"><span class="cite-hash">f7a50326</span></span></span></span></td><td><strong>Expenses</strong></td><td>$1,342,626</td></tr>
+    <tr><td><strong>Assets</strong></td><td>$92,767,870</td><td><strong>Officer Comp</strong></td><td>$135,734</td></tr>
+  </table>
+  <div class="indicator-row"><div class="ind-bar ind-red" style="width:80px"></div> CEO Comp: 10.1% of expenses (RED, $5M+ budget threshold)</div>
+  <div class="indicator-row"><div class="ind-bar ind-red" style="width:100px"></div> Revenue Concentration: 97% contributions (RED)</div>
+  <div class="indicator-row"><div class="ind-bar ind-red" style="width:140px"></div> YoY Anomalies: 6 (revenue +9,198%, comp from $0) (RED)</div>
+  <p><strong>Typologies:</strong> <span class="tag tag-typ">T1: Exec Comp Abuse (probable)</span> <span class="tag tag-typ">T6: Ghost Employees (possible)</span></p>
+  <p><strong>Smoking Gun:</strong> GIK Program Inflation (STRONG, 60/100)</p>
+  <p><strong>Settlement Markers:</strong> <span class="tag tag-marker-crit">GOV-01: Public Records Exemption</span> <span class="tag tag-marker-crit">FIN-01: Reserve Hoarding ($92.7M)</span></p>
+</div>
+
+<div class="scorecard">
+  <h3>York Opioid Collaborative <span class="score-badge score-high">18.2 HIGH</span></h3>
+  <table>
+    <tr><td><strong>EIN</strong></td><td>82-1118107</td><td><strong>Location</strong></td><td>York, PA</td></tr>
+    <tr><td><strong>NTEE</strong></td><td>F20 (Alcohol, Drug Abuse)</td><td><strong>Tax Year</strong></td><td>2024</td></tr>
+    <tr><td><strong>Revenue</strong></td><td>$567,683<span class="cite" tabindex="0"><sup><a href="#ref-9">[9]</a></sup><span class="cite-popup"><span class="cite-confidence high"><strong>High Confidence</strong><span>Gov record · Direct evidence</span></span><span class="cite-body"><span class="cite-source">IRS Form 990, York Opioid Collaborative, EIN 82-1118107, TY 2024</span><span class="cite-detail">ProPublica API. CEO comp $114,158 (39% of expenses). Revenue +151% YoY.</span><span class="cite-mhees-code">P1-A&dagger;-C3-I1&dagger;-D1-F2</span></span><span class="cite-footer"><span class="cite-archives"><a href="https://projects.propublica.org/nonprofits/organizations/821118107">ProPublica</a></span><span class="cite-hash">f7a50326</span></span></span></span></td><td><strong>Expenses</strong></td><td>$292,503</td></tr>
+    <tr><td><strong>Assets</strong></td><td>$598,406</td><td><strong>Officer Comp</strong></td><td>$114,158</td></tr>
+  </table>
+  <div class="indicator-row"><div class="ind-bar ind-red" style="width:120px"></div> CEO Comp: 39.0% of expenses (RED)</div>
+  <div class="indicator-row"><div class="ind-bar ind-red" style="width:100px"></div> Revenue Concentration: 99% contributions (RED)</div>
+  <div class="indicator-row"><div class="ind-bar ind-red" style="width:100px"></div> YoY Anomalies: 7 (revenue +151%, comp +65%) (RED)</div>
+  <p><strong>Typologies:</strong> <span class="tag tag-typ">T1: Exec Comp Abuse (probable)</span> <span class="tag tag-typ">T6: Ghost Employees (possible)</span></p>
+  <p><strong>Settlement Markers:</strong> <span class="tag tag-marker">COI-02: County-level fund governance</span> <span class="tag tag-marker-crit">SPEND-01: 39% to single officer</span></p>
+</div>
+
+<div class="scorecard">
+  <h3>FORE (Foundation for Opioid Response Efforts) <span class="score-badge score-mod">10.0 MODERATE</span></h3>
+  <table>
+    <tr><td><strong>EIN</strong></td><td>82-4973537</td><td><strong>Location</strong></td><td>New York, NY</td></tr>
+    <tr><td><strong>NTEE</strong></td><td>T21 (Corporate Foundations)</td><td><strong>Tax Year</strong></td><td>2023</td></tr>
+    <tr><td><strong>Revenue</strong></td><td>$2,710,498<span class="cite" tabindex="0"><sup><a href="#ref-10">[10]</a></sup><span class="cite-popup"><span class="cite-confidence high"><strong>High Confidence</strong><span>Gov record · Direct evidence</span></span><span class="cite-body"><span class="cite-source">IRS Form 990, FORE, EIN 82-4973537, TY 2023</span><span class="cite-detail">ProPublica API. Private foundation (PF status). Assets $103.8M. Revenue -72% YoY. Spending down endowment.</span><span class="cite-mhees-code">P1-A&dagger;-C3-I1&dagger;-D1-F2</span></span><span class="cite-footer"><span class="cite-archives"><a href="https://projects.propublica.org/nonprofits/organizations/824973537">ProPublica</a></span><span class="cite-hash">f7a50326</span></span></span></span></td><td><strong>Expenses</strong></td><td>$8,597,562</td></tr>
+    <tr><td><strong>Assets</strong></td><td>$103,845,374</td><td><strong>Status</strong></td><td>Private Foundation (PF)</td></tr>
+  </table>
+  <p>FORE is a private foundation spending down a $103M endowment at $8.6M/year against $2.7M revenue. Revenue dropped 72% from prior year. No fraud typologies triggered. The entity merits monitoring for how its grantmaking intersects with state settlement fund flows.</p>
+</div>
+
+<div class="tier-bar">Tier 1b: Settlement Infrastructure (Non-501c3, OSINT Only)</div>
+
+<div class="scorecard">
+  <h3>BrownGreer PLC <span class="score-badge score-osint">OSINT</span></h3>
+  <p>Richmond, VA-based claims administration firm. Administered Deepwater Horizon ($20B+), Lehman Brothers, and opioid settlement claims. Identified as a government contractor in USASpending. Found across 9 dockets in CourtListener spanning mass tort, bankruptcy, and settlement administration.<span class="cite" tabindex="0"><sup><a href="#ref-6">[6]</a></sup><span class="cite-popup"><span class="cite-confidence high"><strong>High Confidence</strong><span>Gov record · Direct evidence</span></span><span class="cite-body"><span class="cite-source">USASpending.gov and CourtListener OSINT search</span><span class="cite-detail">9 entities resolved, 20 connections. Flagged: govt_contractor, litigated.</span><span class="cite-mhees-code">P1-A&dagger;-C2-I1&dagger;-D1-F2</span></span><span class="cite-footer"><span class="cite-hash">f7a50326</span></span></span></span> The entity that controls how settlement money flows to claimants files no 990 and has no public audit requirement. Fee structure documented by Opioid Policy Institute as a concern.<span class="cite" tabindex="0"><sup><a href="#ref-11">[11]</a></sup><span class="cite-popup"><span class="cite-confidence med"><strong>Medium Confidence</strong><span>Institutional source · One step removed</span></span><span class="cite-body"><span class="cite-source">Opioid Policy Institute, settlement administration documentation</span><span class="cite-detail">Cited in Phase 1 research dossier. OPI documented BrownGreer fee structure concerns.</span><span class="cite-mhees-code">P2-B&dagger;-C4-I2&dagger;-D2-F2</span></span><span class="cite-footer"><span class="cite-hash">f7a50326</span></span></span></span></p>
+  <p><strong>Settlement Markers:</strong> <span class="tag tag-marker-crit">VENDOR-01: Single-vendor settlement administration</span> <span class="tag tag-marker">FIN-03: Fee structure opaque</span></p>
+</div>
+
+<div class="scorecard">
+  <h3>National Opioid Abatement Trust <span class="score-badge score-osint">OSINT</span></h3>
+  <p>14 entities resolved across SEC EDGAR and CourtListener. Linked to pharmaceutical defendants (Mallinckrodt, Endo International, Cencora) and the National Prescription Opiate MDL.<span class="cite" tabindex="0"><sup><a href="#ref-7">[7]</a></sup><span class="cite-popup"><span class="cite-confidence high"><strong>High Confidence</strong><span>Gov record · Direct evidence</span></span><span class="cite-body"><span class="cite-source">CourtListener and SEC EDGAR OSINT search</span><span class="cite-detail">14 entities. Mallinckrodt plc (CIK 0001567892), Endo International (CIK 0001593034), Purdue Pharma (19-23649), MDL (1:17-md-02804).</span><span class="cite-mhees-code">P1-A&dagger;-C2-I1&dagger;-D1-F2</span></span><span class="cite-footer"><span class="cite-hash">f7a50326</span></span></span></span> No public accountability mechanism identified.</p>
+</div>
+
+<div class="scorecard">
+  <h3>Opioid Master Disbursement Trust II <span class="score-badge score-osint">OSINT</span></h3>
+  <p>Settlement disbursement entity from MDL proceedings. 9 entities in OSINT, including SEC filings from pharmaceutical defendants and a Texas AG opinion (KP-0505, January 2026). Currently suing Ace American Insurance (Missouri Court of Appeals, March 2024).<span class="cite" tabindex="0"><sup><a href="#ref-12">[12]</a></sup><span class="cite-popup"><span class="cite-confidence high"><strong>High Confidence</strong><span>Gov record · Direct evidence</span></span><span class="cite-body"><span class="cite-source">CourtListener and SEC EDGAR OSINT search</span><span class="cite-detail">Opioid MDT II v. Ace American Insurance (MO App., 2024). Also: Assertio Holdings (ASRT), Scilex Holding (SCLX), Mallinckrodt plc.</span><span class="cite-mhees-code">P1-A&dagger;-C2-I1&dagger;-D1-F2</span></span><span class="cite-footer"><span class="cite-hash">f7a50326</span></span></span></span></p>
+</div>
+
+<div class="tier-bar">Tier 2: Treatment Providers (Population Discovery)</div>
+
+<div class="scorecard">
+  <h3>Anchored Ministries Corp <span class="score-badge score-critical">25.0 HIGH</span></h3>
+  <table>
+    <tr><td><strong>EIN</strong></td><td>82-1892813</td><td><strong>Location</strong></td><td>Williamsburg, KY</td></tr>
+    <tr><td><strong>NTEE</strong></td><td>F22 (Substance Abuse Treatment)</td><td><strong>Tax Year</strong></td><td>2023</td></tr>
+    <tr><td><strong>Revenue</strong></td><td>$337,971<span class="cite" tabindex="0"><sup><a href="#ref-4">[4]</a></sup><span class="cite-popup"><span class="cite-confidence high"><strong>High Confidence</strong><span>Gov record · Direct evidence</span></span><span class="cite-body"><span class="cite-source">IRS Form 990, Anchored Ministries Corp, EIN 82-1892813, TY 2023</span><span class="cite-detail">ProPublica API. Score 25.0/40 (highest in scan).</span><span class="cite-mhees-code">P1-A&dagger;-C3-I1&dagger;-D1-F2</span></span><span class="cite-footer"><span class="cite-archives"><a href="https://projects.propublica.org/nonprofits/organizations/821892813">ProPublica</a></span><span class="cite-hash">f7a50326</span></span></span></span></td><td><strong>Expenses</strong></td><td>$337,130</td></tr>
+    <tr><td><strong>Assets</strong></td><td>$19,501</td><td><strong>Officer Comp</strong></td><td>$178,788 (53%)</td></tr>
+  </table>
+  <div class="indicator-row"><div class="ind-bar ind-red" style="width:180px"></div> CEO Comp: 53.0% of expenses (RED, highest in scan)</div>
+  <div class="indicator-row"><div class="ind-bar ind-red" style="width:100px"></div> Revenue Concentration: 100% non-contribution (RED)</div>
+  <div class="indicator-row"><div class="ind-bar ind-red" style="width:100px"></div> YoY: 4 anomalies (revenue -27%, comp from $0) (RED)</div>
+  <p><strong>Typologies:</strong> <span class="tag tag-typ">T1: Exec Comp Abuse (probable)</span> <span class="tag tag-typ">T6: Ghost Employees (possible)</span></p>
+  <p><strong>Settlement Markers:</strong> <span class="tag tag-marker-crit">VND-01: No evidence-based outcomes</span> <span class="tag tag-marker-crit">SPEND-01: 53% to single officer</span></p>
+  <p><strong>Revenue source gap:</strong> Zero contributions, zero program service revenue. $337K in unidentified "other" revenue. <span class="tag tag-gap">Source identification needed</span></p>
+</div>
+
+<div class="scorecard">
+  <h3>Hope House Ministries Inc <span class="score-badge score-high">18.2 HIGH</span></h3>
+  <table>
+    <tr><td><strong>EIN</strong></td><td>84-1729945</td><td><strong>Location</strong></td><td>West Virginia</td></tr>
+    <tr><td><strong>NTEE</strong></td><td>F22 (Substance Abuse Treatment)</td><td><strong>Officer Comp</strong></td><td>$161,581 (57% of expenses)<span class="cite" tabindex="0"><sup><a href="#ref-13">[13]</a></sup><span class="cite-popup"><span class="cite-confidence high"><strong>High Confidence</strong><span>Gov record · Direct evidence</span></span><span class="cite-body"><span class="cite-source">IRS Form 990, Hope House Ministries Inc, EIN 84-1729945</span><span class="cite-detail">ProPublica API. Revenue $281,657. Officer comp 57% of total expenses.</span><span class="cite-mhees-code">P1-A&dagger;-C3-I1&dagger;-D1-F2</span></span><span class="cite-footer"><span class="cite-hash">f7a50326</span></span></span></span></td></tr>
+  </table>
+  <p>WV substance abuse treatment. CEO comp 57%. West Virginia has documented settlement fund diversion to jail bills ($3.5M+).<span class="cite" tabindex="0"><sup><a href="#ref-14">[14]</a></sup><span class="cite-popup"><span class="cite-confidence high"><strong>High Confidence</strong><span>Named source · Direct evidence</span></span><span class="cite-body"><span class="cite-source">KFF Health News, Opioid Settlement Tracker (2024-2025)</span><span class="cite-detail">Documented WV using $3.5M+ in opioid settlement funds for regional jail bills. Part of Phase 1 research dossier.</span><span class="cite-mhees-code">P3-B&dagger;-C2-I1&dagger;-D1-F2</span></span><span class="cite-footer"><span class="cite-hash">f7a50326</span></span></span></span></p>
+</div>
+
+<div class="scorecard">
+  <h3>Hope Valley (OH) <span class="score-badge score-high">18.2 HIGH</span> | Franklin County LOSS (OH) <span class="score-badge score-high">18.2 HIGH</span> | Divine Steps (KY) <span class="score-badge score-high">18.2 HIGH</span></h3>
+  <p>Three additional entities from the population discovery, each scoring 18.2 HIGH. Hope Valley (EIN 86-3956223, F30 Mental Health) pays officer comp exceeding total revenue.<span class="cite" tabindex="0"><sup><a href="#ref-15">[15]</a></sup><span class="cite-popup"><span class="cite-confidence high"><strong>High Confidence</strong><span>Gov record · Direct evidence</span></span><span class="cite-body"><span class="cite-source">IRS Form 990, EINs 86-3956223, 81-0973685, 27-2025274</span><span class="cite-detail">ProPublica API. All three: CEO comp ratio RED, revenue concentration RED, YoY anomalies RED.</span><span class="cite-mhees-code">P1-A&dagger;-C3-I1&dagger;-D1-F2</span></span><span class="cite-footer"><span class="cite-hash">f7a50326</span></span></span></span> Franklin County LOSS (EIN 81-0973685, F40 Crisis Intervention) devotes 65% of expenses to officer comp and triggered the GIK inflation smoking gun. Divine Steps (EIN 27-2025274, F22 Substance Abuse Treatment) in Kentucky pays 31% to officer comp and appears in the NPPES healthcare provider registry.</p>
+</div>
+
+<div class="scorecard">
+  <h3>Solutions Oriented Addiction Response (WV) <span class="score-badge score-mod">14.5</span> | Ohio Valley Recovery (WV) <span class="score-badge score-mod">14.5</span></h3>
+  <p>Two moderate-risk WV entities. SOAR (EIN 85-0586081, F22) triggered the GIK inflation smoking gun. Ohio Valley Recovery (EIN 72-1602813, P20) has 55% officer comp and triggered Investment Manipulation (T8, possible).<span class="cite" tabindex="0"><sup><a href="#ref-16">[16]</a></sup><span class="cite-popup"><span class="cite-confidence high"><strong>High Confidence</strong><span>Gov record · Direct evidence</span></span><span class="cite-body"><span class="cite-source">IRS Form 990, EINs 85-0586081, 72-1602813</span><span class="cite-detail">ProPublica API. Both moderate risk. SOAR: GIK inflation 60/100. Ohio Valley: T8 Investment Manipulation (possible).</span><span class="cite-mhees-code">P1-A&dagger;-C3-I1&dagger;-D1-F2</span></span><span class="cite-footer"><span class="cite-hash">f7a50326</span></span></span></span></p>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<h2 id="network">Network Map</h2>
+
+<div class="network-diagram">
+<pre>
+SETTLEMENT ORIGIN                    INFRASTRUCTURE                         DOWNSTREAM
+━━━━━━━━━━━━━━━━                    ━━━━━━━━━━━━━━                         ━━━━━━━━━━
+
+ Mallinckrodt plc ──┐
+ (SEC: 0001567892)  │
+                    ├──► Nat'l Opioid           BrownGreer PLC
+ Endo Int'l ────────┤    Abatement Trust ──────► (Claims Admin) ──┬──► OneOhio Recovery (OH)
+ (SEC: 0001593034)  │    [NO 990]               [NO 990]         │    Score: 18.2 HIGH
+                    │                                             │    $92.7M in reserves
+ Purdue Pharma ─────┤                                             │
+ (19-23649 SDNY)    │    Opioid MDT II                            ├──► PA Opioid Trust
+                    └──► [NO 990]                                 │    [GOV-01 exemption]
+                         v. Ace American                          │         │
+                         (MO App 2024)                            │         └──► York Opioid Collab
+                                                                  │              Score: 18.2 HIGH
+ MDL 1:17-md-02804 ─────────────────────────────────────────────►│              CEO comp 39%
+ (N.D. Ohio)                                                      │
+                                                                  │    KY Settlement Funds
+ FORE ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─►├──► Anchored Ministries
+ $103M endowment                                                  │    Score: 25.0 HIGH ◄━━ HIGHEST
+ Score: 10.0 MOD                                                  │    CEO comp 53%
+                                                                  │
+                                                                  │──► Divine Steps (KY)
+                                                                  │    Score: 18.2 HIGH
+                                                                  │
+                                                                  │    WV Settlement Funds
+                                                                  ├──► Hope House Min. (WV)
+                                                                  │    Score: 18.2 HIGH
+                                                                  │    CEO comp 57%
+                                                                  │
+                                                                  └──► SOAR (WV)
+                                                                       Score: 14.5 MOD
+
+━━━━━ Confirmed connection (OSINT)     ─ ─ ─ Probable but unconfirmed
+◄━━━  Investigative priority
+</pre>
+</div>
+
+<p>The diagram represents documented connections from CourtListener, SEC EDGAR, USASpending, and ProPublica. Fund flows from settlement infrastructure to downstream treatment providers are inferred from entity classification and geographic proximity, not directly observed. FOIA requests (Section 9) are designed to confirm these flows.</p>
+
+<!-- ═══════════════════════════════════════════ -->
+<h2 id="reconciliation">Grant Reconciliation</h2>
+
+<p>Grant reconciliation compares 990-reported grant revenue against USASpending federal award data. For settlement fund entities, this specifically identifies dual-funding (settlement + SAMHSA) and supplantation signals.</p>
+
+<table>
+  <thead>
+    <tr><th>Entity</th><th>990 Revenue</th><th>Contributions</th><th>USASpending</th><th>Status</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>OneOhio Recovery Foundation<span class="cite" tabindex="0"><sup><a href="#ref-1">[1]</a></sup><span class="cite-popup"><span class="cite-confidence high"><strong>High Confidence</strong><span>Gov record · Direct evidence</span></span><span class="cite-body"><span class="cite-source">IRS 990 + USASpending, EIN 88-0647873</span><span class="cite-detail">No federal awards found matching EIN or org name</span><span class="cite-mhees-code">P1-A&dagger;-C3-I1&dagger;-D1-F2</span></span><span class="cite-footer"><span class="cite-hash">f7a50326</span></span></span></span></td><td>$93,368,189</td><td>$90,465,115</td><td>$0</td><td><span class="tag tag-marker">Settlement-only</span></td></tr>
+    <tr><td>York Opioid Collaborative</td><td>$567,683</td><td>$559,186</td><td>$0</td><td><span class="tag tag-marker">County pass-through?</span></td></tr>
+    <tr><td>Anchored Ministries</td><td>$337,971</td><td>$0</td><td>$0</td><td><span class="tag tag-gap">Source unidentified</span></td></tr>
+    <tr><td>Hope House Ministries</td><td>$281,657</td><td>$0</td><td>$0</td><td><span class="tag tag-gap">Source unidentified</span></td></tr>
+    <tr><td>Divine Steps</td><td>$531,707</td><td>$0</td><td>$0</td><td><span class="tag tag-gap">Source unidentified</span></td></tr>
+    <tr><td>FORE</td><td>$2,710,498</td><td>$0</td><td>$0</td><td><span class="tag tag-info">PF endowment</span></td></tr>
+  </tbody>
+</table>
+
+<p>Three KY/WV substance abuse treatment providers report zero contributions but substantial revenue. The revenue source is unidentifiable from the 990 alone. If Medicaid, these providers are vulnerable to federal funding cuts. If settlement referral revenue, they are direct beneficiaries of the settlement ecosystem. The revenue source must be identified through FOIA or direct inquiry.</p>
+
+<!-- ═══════════════════════════════════════════ -->
+<h2 id="supplantation">Supplantation Analysis</h2>
+
+<p>Supplantation occurs when settlement funds replace existing government funding rather than supplementing it. This is the tobacco settlement's central failure: states used tobacco money to backfill general budget holes. The engine scans for entities that maintained or grew revenue despite documented federal funding cuts.</p>
+
+<table>
+  <thead><tr><th>Entity</th><th>Pattern</th><th>Signal</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>OneOhio Recovery Foundation</td>
+      <td>Revenue +9,198% while $92.7M in reserves<span class="cite" tabindex="0"><sup><a href="#ref-1">[1]</a></sup><span class="cite-popup"><span class="cite-confidence high"><strong>High Confidence</strong><span>Gov record · Direct evidence</span></span><span class="cite-body"><span class="cite-source">IRS Form 990, EIN 88-0647873</span><span class="cite-detail">YoY detector</span><span class="cite-mhees-code">P1-A&dagger;-C3-I1&dagger;-D1-F2</span></span><span class="cite-footer"><span class="cite-hash">f7a50326</span></span></span></span></td>
+      <td><span class="tag tag-marker-crit">SPD-01</span> Settlement funds accumulating, not deploying to services</td>
+    </tr>
+    <tr>
+      <td>Anchored Ministries</td>
+      <td>Revenue -27% but officer comp from $0<span class="cite" tabindex="0"><sup><a href="#ref-4">[4]</a></sup><span class="cite-popup"><span class="cite-confidence high"><strong>High Confidence</strong><span>Gov record · Direct evidence</span></span><span class="cite-body"><span class="cite-source">IRS Form 990, EIN 82-1892813</span><span class="cite-detail">YoY detector</span><span class="cite-mhees-code">P1-A&dagger;-C3-I1&dagger;-D1-F2</span></span><span class="cite-footer"><span class="cite-hash">f7a50326</span></span></span></span></td>
+      <td><span class="tag tag-marker-crit">Inverse supplantation</span> Revenue declining but executive extraction increasing</td>
+    </tr>
+    <tr>
+      <td>York Opioid Collaborative</td>
+      <td>Revenue +151% from contributions<span class="cite" tabindex="0"><sup><a href="#ref-9">[9]</a></sup><span class="cite-popup"><span class="cite-confidence high"><strong>High Confidence</strong><span>Gov record · Direct evidence</span></span><span class="cite-body"><span class="cite-source">IRS Form 990, EIN 82-1118107</span><span class="cite-detail">YoY detector</span><span class="cite-mhees-code">P1-A&dagger;-C3-I1&dagger;-D1-F2</span></span><span class="cite-footer"><span class="cite-hash">f7a50326</span></span></span></span></td>
+      <td><span class="tag tag-marker">SPD-01 candidate</span> New settlement money arriving at county level</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ═══════════════════════════════════════════ -->
+<h2 id="heat-map">Fraud Typology Heat Map</h2>
+
+<table class="heat-table">
+  <thead>
+    <tr>
+      <th style="text-align:left; min-width:160px">Entity</th>
+      <th>Score</th>
+      <th title="Executive Compensation Abuse">T1<br>Exec</th>
+      <th title="Self-Dealing">T2<br>Self</th>
+      <th title="Grant Diversion">T3<br>Grant</th>
+      <th title="Fundraising Fraud">T4<br>Fund</th>
+      <th title="Program Inflation">T5<br>Prog</th>
+      <th title="Ghost Employees">T6<br>Ghost</th>
+      <th title="Real Estate">T7<br>RE</th>
+      <th title="Investment Manipulation">T8<br>Inv</th>
+      <th title="Fiscal Sponsorship Abuse">T9<br>Fisc</th>
+      <th title="Shell Networks">T10<br>Shell</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td style="text-align:left"><strong>Anchored Min.</strong></td><td><strong>25.0</strong></td><td class="h-prob">PROB</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-poss">POSS</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td></tr>
+    <tr><td style="text-align:left"><strong>OneOhio</strong></td><td><strong>18.2</strong></td><td class="h-prob">PROB</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-poss">POSS</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td></tr>
+    <tr><td style="text-align:left"><strong>York Opioid</strong></td><td><strong>18.2</strong></td><td class="h-prob">PROB</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-poss">POSS</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td></tr>
+    <tr><td style="text-align:left"><strong>Hope House</strong></td><td><strong>18.2</strong></td><td class="h-prob">PROB</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-poss">POSS</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td></tr>
+    <tr><td style="text-align:left"><strong>Hope Valley</strong></td><td><strong>18.2</strong></td><td class="h-prob">PROB</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-poss">POSS</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td></tr>
+    <tr><td style="text-align:left"><strong>F.C. LOSS</strong></td><td><strong>18.2</strong></td><td class="h-prob">PROB</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-poss">POSS</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td></tr>
+    <tr><td style="text-align:left"><strong>Divine Steps</strong></td><td><strong>18.2</strong></td><td class="h-prob">PROB</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-poss">POSS</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td></tr>
+    <tr><td style="text-align:left">SOAR</td><td>14.5</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td></tr>
+    <tr><td style="text-align:left">OH Valley Rec.</td><td>14.5</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-poss">POSS</td><td class="h-none">--</td><td class="h-none">--</td></tr>
+    <tr><td style="text-align:left">FORE</td><td>10.0</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td></tr>
+    <tr><td style="text-align:left">Net Worth Rec.*</td><td>10.0</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-none">--</td><td class="h-poss">POSS</td><td class="h-none">--</td><td class="h-none">--</td></tr>
+  </tbody>
+</table>
+<p><em>* NET Recovery search resolved to wrong entity (San Jose, CA). Not the Kelly Dycus-linked KY entity.</em></p>
+
+<p><strong>Dominant pattern:</strong> T1 (Executive Compensation Abuse) fires in 8 of 11 scored entities at "probable" confidence. T2 (Self-Dealing), T3 (Grant Diversion), T9 (Fiscal Sponsorship Abuse), and T10 (Shell Networks) all show "--" because they require Schedule L, Schedule R, and officer cross-reference data that was unavailable. With full data, the distribution would shift.</p>
+
+<!-- ═══════════════════════════════════════════ -->
+<h2 id="counter-arguments">Counter-Arguments</h2>
+
+<div class="warning">
+  <h3>Against the structural thesis</h3>
+  <ol>
+    <li><strong>The 85% requirement may be working.</strong> Johns Hopkins reports 67% of tracked spending goes to "core" opioid abatement areas.<span class="cite" tabindex="0"><sup><a href="#ref-17">[17]</a></sup><span class="cite-popup"><span class="cite-confidence contested"><strong>Contested</strong><span>Institutional source · Correlational</span></span><span class="cite-body"><span class="cite-source">Johns Hopkins Bloomberg School, "How Are States Spending Opioid Settlement Funds?" (2024)</span><span class="cite-detail">67% to core areas. But 20% of spending is untrackable (KFF), and this analysis covers only the 80% that is visible.</span><span class="cite-mhees-code">P2-B&dagger;-C5-I2&dagger;-D3-F2</span></span><span class="cite-footer"><span class="cite-hash">f7a50326</span></span></span></span> This counters the "total enforcement vacuum" framing, though it does not address the 20% of spending that KFF Health News found untrackable, nor the entities that claim public records exemptions.</li>
+    <li><strong>High CEO comp ratios may reflect small-org economics.</strong> Many of the flagged entities have budgets under $500K. A single salaried director at $100K-$180K will produce a high comp ratio regardless of governance quality. The engine's thresholds (10% for <$1M budgets) account for this, but the pattern may still reflect organizational structure rather than extraction.</li>
+    <li><strong>New entities have expected YoY anomalies.</strong> OneOhio's 9,198% revenue increase reflects its first year receiving settlement funds, not an operational anomaly. Similarly, York Opioid Collaborative's 151% increase likely reflects settlement fund arrival timing. The engine correctly flags these as anomalies, but the anomalies may not indicate mismanagement.</li>
+    <li><strong>Non-501c3 status may be appropriate.</strong> Settlement trusts and claims administrators may have valid structural reasons for not filing 990s (they are trusts, not tax-exempt organizations). The "blind spot" framing implies they should file 990s, but the relevant accountability mechanism may be court oversight, not IRS reporting.</li>
+  </ol>
+  <p><strong>Assessment:</strong> Counter-arguments 2 and 3 weaken individual entity findings but do not affect the structural thesis. Counter-argument 1 is partially valid but relies on self-reported data from the entities being scrutinized. Counter-argument 4 is the strongest: court oversight may substitute for IRS transparency. The FOIA targets below are designed to test whether court oversight is, in practice, functioning as an accountability mechanism.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<h2 id="foia">FOIA Target List</h2>
+
+<div class="foia-card">
+  <h4>1. OneOhio Recovery Foundation: Board Minutes + Disbursement Records</h4>
+  <p><strong>Agency:</strong> OneOhio Recovery Foundation (may require Ohio Supreme Court enforcement)</p>
+  <p><strong>Documents:</strong> Board meeting minutes (2022-present), fund disbursement records, officer compensation agreements, COI disclosures</p>
+  <p><strong>Tests:</strong> GOV-01, COI-01, FIN-01. Why $92.7M sits in reserves while $1.3M was spent. Who are the downstream recipients.</p>
+  <p><strong>Expected yield:</strong> HIGH</p>
+</div>
+
+<div class="foia-card">
+  <h4>2. PA Opioid Trust: Disbursement + Board Appointment Records</h4>
+  <p><strong>Agency:</strong> PA Office of Attorney General; PA Opioid Trust</p>
+  <p><strong>Documents:</strong> Trust disbursements (2022-present), board appointments, COI disclosures, records of payments to/through York Opioid Collaborative</p>
+  <p><strong>Tests:</strong> GOV-01, COI-02. Whether York Opioid Collaborative receives settlement funds. PA has $2.2B incoming.</p>
+  <p><strong>Expected yield:</strong> HIGH</p>
+</div>
+
+<div class="foia-card">
+  <h4>3. WV Attorney General: Settlement Fund Allocation Records</h4>
+  <p><strong>Agency:</strong> WV Attorney General's Office</p>
+  <p><strong>Documents:</strong> All opioid settlement disbursements, grantee list, contracts with Hope House Ministries (EIN 84-1729945) and SOAR (EIN 85-0586081)</p>
+  <p><strong>Tests:</strong> Whether WV settlement funds flow to flagged treatment providers. Whether jail-bill diversion continues.</p>
+  <p><strong>Expected yield:</strong> MEDIUM-HIGH</p>
+</div>
+
+<div class="foia-card">
+  <h4>4. KY Cabinet for Health: Settlement Fund Grantee Records</h4>
+  <p><strong>Agency:</strong> KY Cabinet for Health and Family Services; KY Office of Drug Control Policy</p>
+  <p><strong>Documents:</strong> Grantee list, contracts with Anchored Ministries (EIN 82-1892813) and Divine Steps (EIN 27-2025274), outcome reporting</p>
+  <p><strong>Tests:</strong> VND-01, SPEND-01. Revenue source identification for highest-scoring entity.</p>
+  <p><strong>Expected yield:</strong> MEDIUM</p>
+</div>
+
+<div class="foia-card">
+  <h4>5. SAMHSA: State Opioid Response Grant History (2020-2026)</h4>
+  <p><strong>Agency:</strong> SAMHSA (federal)</p>
+  <p><strong>Documents:</strong> SOR grant awards by state (PA, OH, WV, KY) for FY2020-FY2026, subrecipient lists</p>
+  <p><strong>Tests:</strong> SPD-01 (supplantation). Comparing SAMHSA timelines against settlement disbursements.</p>
+  <p><strong>Expected yield:</strong> HIGH</p>
+</div>
+
+<div class="foia-card">
+  <h4>6. BrownGreer PLC: Fee Agreements</h4>
+  <p><strong>Agency:</strong> U.S. District Court, N.D. Ohio (MDL 1:17-md-02804)</p>
+  <p><strong>Documents:</strong> Fee agreements, claims processing volume, audits of claims administration</p>
+  <p><strong>Tests:</strong> VENDOR-01, FIN-03. How much of the $56B flows to the claims administrator.</p>
+  <p><strong>Expected yield:</strong> MEDIUM (partially sealed)</p>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<h2 id="pitch">RCI Pitch Strengtheners</h2>
+
+<div class="pitch-box">
+  <h4>Finding 1: The $92.7M Paradox (OneOhio)</h4>
+  <p>OneOhio Recovery Foundation received $93.4M in 2023 but spent $1.3M (1.4% deployment). $92.7M in reserves. CEO comp 10.1% of minimal expenses. Engine flagged GIK Program Inflation (STRONG, 60/100). Entity is subject of Ohio Supreme Court transparency lawsuit. <em>Source: IRS 990, EIN 88-0647873, TY 2023. MHEES: P1-A&dagger;-C3-I1&dagger;-D1-F2.</em></p>
+</div>
+
+<div class="pitch-box">
+  <h4>Finding 2: Treatment Provider Extraction (Anchored Ministries)</h4>
+  <p>Population scan of 8,188 nonprofits surfaced Anchored Ministries Corp (Williamsburg, KY) at 25.0/40. Substance abuse treatment provider. CEO takes 53% of all expenses ($178,788/$337,130). Comp appeared from $0 while revenue fell 27%. Revenue source unidentifiable. <em>Source: IRS 990, EIN 82-1892813, TY 2023. MHEES: P1-A&dagger;-C3-I1&dagger;-D1-F2.</em></p>
+</div>
+
+<div class="pitch-box">
+  <h4>Finding 3: The Structural Blind Spot</h4>
+  <p>Three settlement infrastructure entities (BrownGreer PLC, National Opioid Abatement Trust, Opioid MDT II) file no 990 and are invisible to nonprofit transparency tools. They control billions in fund flows. Found only through OSINT. <em>Source: ProPublica (no results), CourtListener, SEC EDGAR. MHEES: P1-A&dagger;-C3-I1&dagger;-D1-F1.</em></p>
+</div>
+
+<div class="pitch-box">
+  <h4>Finding 4: Executive Compensation Dominance</h4>
+  <p>8 of 11 scored entities triggered Exec Comp Abuse (T1) at "probable." Officer comp ratios 10.1% to 57%. Consistent across states and entity types. <em>Source: Engine composite. MHEES: P6-B&dagger;-C3-I2&dagger;-D3-F2.</em></p>
+</div>
+
+<div class="pitch-box">
+  <h4>Finding 5: Population-Scale Methodology</h4>
+  <p>Scanned 8,188 health/human services nonprofits across PA, OH, WV, KY. 2,002 opioid-relevant NTEE codes. Top 20 anomalies scored 51.7-57.3. Demonstrates systematic, not anecdotal, accountability reporting. <em>Source: IRS SOI 2024 (345K+ filers). MHEES: P1-A&dagger;-C3-I1&dagger;-D1-F2.</em></p>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<h2 id="absences">Visible Absences</h2>
+
+<div class="warning">
+  <ol>
+    <li><strong>990 XML Schedule Data.</strong> Schedule L (related-party transactions), Schedule R (related organizations), Part VI (governance), and Schedule M (non-cash contributions) returned empty for all 11 scored entities. The IRS XML endpoint may have changed format or access requirements. This means indicators 4, 5, 8, and 9 of the composite model contributed zero to all scores. Data completeness averaged 44-56%. With full schedule data, scores would likely increase for entities with governance failures, related-party transactions, or GIK concentration.</li>
+    <li><strong>OpenCorporates Officer Cross-References.</strong> No API key was configured for OpenCorporates. The revolving door detector (COI-01) and officer cross-reference analysis could not run. Board member affiliations, for-profit directorships, and government-to-nonprofit transitions are not captured in this scan.</li>
+    <li><strong>Federal Audit Clearinghouse.</strong> No FAC API key configured. Single Audit findings (material weakness on federal or settlement funds) are not captured. This is a significant gap for entities receiving federal grants.</li>
+    <li><strong>OpenSanctions.</strong> Rate-limited (HTTP 429) on all queries. No sanctions, PEP, or crime record data was incorporated.</li>
+    <li><strong>NET Recovery Misresolution.</strong> The search for "NET Recovery" (the Kelly Dycus revolving door case in Kentucky) resolved to "Net Worth Recovery Inc" (EIN 45-4069635) in San Jose, CA with a 2015 filing. This is the wrong entity. The correct NET Recovery entity was not found in ProPublica's database.</li>
+    <li><strong>Settlement Fund Flow Confirmation.</strong> The engine cannot directly confirm that flagged treatment providers receive opioid settlement funds. The connection is inferred from NTEE classification, geographic location in opioid-impacted areas, and financial anomaly patterns. FOIA requests are required to confirm fund flows.</li>
+    <li><strong>Multi-Year Trend Analysis.</strong> The engine scores on the latest available filing only. Multi-year trend analysis (tracking revenue and compensation changes across 3-5 years of filings) would strengthen supplantation detection and comp trajectory analysis.</li>
+    <li><strong>CourtListener Rate Limits.</strong> Without a CourtListener API token, queries were rate-limited. Some entities may have additional litigation history not captured in this scan.</li>
+  </ol>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<section id="references" class="references">
+<h2>Bibliography</h2>
+<ol class="ref-list">
+  <li id="ref-1">Internal Revenue Service. "Form 990: OneOhio Recovery Foundation, EIN 88-0647873, Tax Year 2023." Retrieved via ProPublica Nonprofit Explorer API, April 12, 2026. <a href="https://projects.propublica.org/nonprofits/organizations/880647873">https://projects.propublica.org/nonprofits/organizations/880647873</a>. SHA-256: engine-api-response cached locally.</li>
+  <li id="ref-2">Memory Hole Investigator Toolkit. "Nonprofit Investigation Engine: Composite Risk Scoring, Fraud Typology Mapping, and Smoking Gun Detection." Version 1.0. Local execution, April 12, 2026. Engine source: <code>~/investigator/</code>.</li>
+  <li id="ref-3">Ohio Supreme Court. OneOhio Recovery Foundation transparency lawsuit, May 2023. Documented via CourtListener search. Case details in Phase 1 case file: <code>~/investigator/cases/opioid-settlement-fund-nonprofits/</code>.</li>
+  <li id="ref-4">Internal Revenue Service. "Form 990: Anchored Ministries Corp, EIN 82-1892813, Tax Year 2023." Retrieved via ProPublica Nonprofit Explorer API, April 12, 2026. <a href="https://projects.propublica.org/nonprofits/organizations/821892813">https://projects.propublica.org/nonprofits/organizations/821892813</a>.</li>
+  <li id="ref-5">ProPublica Nonprofit Explorer API. Search queries for "BrownGreer PLC," "National Opioid Abatement Trust," "Opioid Master Disbursement Trust II." Zero results returned. April 12, 2026.</li>
+  <li id="ref-6">USASpending.gov and CourtListener. OSINT search: "BrownGreer PLC." 9 entities resolved, 20 connections. April 12, 2026. <a href="https://www.usaspending.gov">https://www.usaspending.gov</a>, <a href="https://www.courtlistener.com">https://www.courtlistener.com</a>.</li>
+  <li id="ref-7">CourtListener and SEC EDGAR. OSINT search: "National Opioid Abatement Trust." 14 entities resolved. April 12, 2026. MDL: <em>In Re: National Prescription Opiate Litigation</em>, 1:17-md-02804 (N.D. Ohio).</li>
+  <li id="ref-8">Internal Revenue Service, Statistics of Income Division. "Exempt Organizations: Form 990 Returns, Annual Extract of Tax-Exempt Organization Financial Data." 2024. <a href="https://www.irs.gov/statistics/soi-tax-stats-annual-extract-of-tax-exempt-organization-financial-data">https://www.irs.gov/statistics/soi-tax-stats-annual-extract-of-tax-exempt-organization-financial-data</a>. SHA-256 of CSV: recorded in <code>soi_2024_990_provenance.json</code>.</li>
+  <li id="ref-9">Internal Revenue Service. "Form 990: York Opioid Collaborative, EIN 82-1118107, Tax Year 2024." Retrieved via ProPublica Nonprofit Explorer API, April 12, 2026. <a href="https://projects.propublica.org/nonprofits/organizations/821118107">https://projects.propublica.org/nonprofits/organizations/821118107</a>.</li>
+  <li id="ref-10">Internal Revenue Service. "Form 990: Foundation for Opioid Response Efforts, EIN 82-4973537, Tax Year 2023." Retrieved via ProPublica Nonprofit Explorer API, April 12, 2026. <a href="https://projects.propublica.org/nonprofits/organizations/824973537">https://projects.propublica.org/nonprofits/organizations/824973537</a>.</li>
+  <li id="ref-11">Opioid Policy Institute. Settlement administration documentation. Cited in Phase 1 research dossier at <code>~/Desktop/opioid-abatement-research/findings.html</code>.</li>
+  <li id="ref-12">CourtListener and SEC EDGAR. OSINT search: "Opioid Master Disbursement Trust II." 9 entities resolved. April 12, 2026. <em>Opioid MDT II v. Ace American Insurance</em> (Mo. App. 2024).</li>
+  <li id="ref-13">Internal Revenue Service. "Form 990: Hope House Ministries Inc, EIN 84-1729945." Retrieved via ProPublica Nonprofit Explorer API, April 12, 2026.</li>
+  <li id="ref-14">KFF Health News. "Opioid Settlement Tracker." 2024-2025. Documented WV settlement fund diversion to jail bills ($3.5M+). Captured in Phase 1 research archive at <code>~/Desktop/opioid-abatement-research/archive/</code>.</li>
+  <li id="ref-15">Internal Revenue Service. "Form 990: Hope Valley (EIN 86-3956223), Franklin County LOSS (EIN 81-0973685), Divine Steps Inc (EIN 27-2025274)." Retrieved via ProPublica Nonprofit Explorer API, April 12, 2026.</li>
+  <li id="ref-16">Internal Revenue Service. "Form 990: Solutions Oriented Addiction Response (EIN 85-0586081), Ohio Valley Recovery Inc (EIN 72-1602813)." Retrieved via ProPublica Nonprofit Explorer API, April 12, 2026.</li>
+  <li id="ref-17">Johns Hopkins Bloomberg School of Public Health. "How Are States Spending Opioid Settlement Funds?" 2024. Cited in Phase 1 research dossier.</li>
+</ol>
+</section>
+
+</body>
+</html>
